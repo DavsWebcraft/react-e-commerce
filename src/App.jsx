@@ -9,6 +9,7 @@ import Wishlist from "./pages/Wishlist";
 import Layout from "./components/Layout";
 import PrivateRoute from "./components/PrivateRoute";
 import ProductDetails from "./pages/ProductDetails";
+import NotFound from "./pages/NotFound";
 
 const App = () => {
   return (
@@ -33,6 +34,8 @@ const App = () => {
             </PrivateRoute>
           }
         />
+        <Route path="/contact" element={<NotFound />} />
+        <Route path="/about" element={<NotFound />} />
         <Route path="/product/:id" element={<ProductDetails />} />
       </Route>
     </Routes>

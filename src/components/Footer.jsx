@@ -9,7 +9,7 @@ import {
 export default function Footer() {
   return (
     <footer className="bg-black text-white px-6 py-10">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 text-center sm:text-left">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 text-center md:text-center lg:text-left">
         {/* Exclusive */}
         <div>
           <h2 className="text-xl font-bold mb-2">Exclusive</h2>

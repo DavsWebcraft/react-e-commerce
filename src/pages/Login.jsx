@@ -2,14 +2,18 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase/config";
+import { useDispatch } from "react-redux";
+import { setUser } from "../redux/authSlice";
 
 export default function Login() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [form, setForm] = useState({
     email: "",
     password: "",
   });
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -17,13 +21,34 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(""); // Reset error state
+    setError("");
+    setLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, form.email, form.password);
+      const userCredential = await signInWithEmailAndPassword(auth, form.email, form.password);
+      const user = userCredential.user;
+      
+      // Dispatch user to Redux store
+      dispatch(setUser({
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName,
+      }));
+      
       navigate("/"); // Navigate to home page after login
     } catch (err) {
-      setError("Invalid email or password");
+      console.error("Login error:", err);
+      if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
+        setError("Invalid email or password");
+      } else if (err.code === "auth/invalid-email") {
+        setError("Invalid email format");
+      } else if (err.code === "auth/too-many-requests") {
+        setError("Too many failed attempts. Please try again later.");
+      } else {
+        setError("Login failed. Please try again.");
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -51,7 +76,9 @@ export default function Login() {
           <p className="text-sm text-gray-600 mb-6">Enter your details below</p>
 
           {error && (
-            <div className="mb-4 text-sm text-red-600 text-center">{error}</div>
+            <div className="mb-4 text-sm text-red-600 text-center bg-red-50 p-3 rounded">
+              {error}
+            </div>
           )}
 
           <input
@@ -61,7 +88,8 @@ export default function Login() {
             value={form.email}
             onChange={handleChange}
             required
-            className="text-black w-full border-b border-gray-300 outline-none py-2 mb-5"
+            disabled={loading}
+            className="text-black w-full border-b border-gray-300 outline-none py-2 mb-5 disabled:opacity-50"
           />
 
           <input
@@ -71,15 +99,17 @@ export default function Login() {
             value={form.password}
             onChange={handleChange}
             required
-            className="text-black w-full border-b border-gray-300 outline-none py-2"
+            disabled={loading}
+            className="text-black w-full border-b border-gray-300 outline-none py-2 disabled:opacity-50"
           />
 
           <div className="flex items-center justify-between my-5">
             <button
               type="submit"
-              className="bg-red-500 text-white px-8 py-2 rounded-lg hover:bg-red-600 transition"
+              disabled={loading}
+              className="bg-red-500 text-white px-8 py-2 rounded-lg hover:bg-red-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Login
+              {loading ? "Logging in..." : "Login"}
             </button>
 
             <Link
@@ -88,6 +118,15 @@ export default function Login() {
             >
               Forgot Password?
             </Link>
+          </div>
+
+          <div className="text-center mt-6">
+            <p className="text-sm text-gray-600">
+              Don't have an account?{" "}
+              <Link to="/signup" className="text-red-600 hover:underline font-medium">
+                Sign up
+              </Link>
+            </p>
           </div>
         </form>
       </div>
