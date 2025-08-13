@@ -8,12 +8,15 @@ import { useDispatch } from "react-redux";
 import { addItem } from "../redux/cartSlice";
 import useAuth from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { useNotification } from "../context/NotificationContext";
+import HomeProductCard from "../components/HomeProductCard";
 
 export default function HomeScreen() {
   const [fetchedProducts, setFetchedProducts] = useState([]);
   const dispatch = useDispatch();
   const user = useAuth();
   const navigate = useNavigate();
+  const { showNotification } = useNotification();
 
   useEffect(() => {
     fetch("/data/products.json")
@@ -27,6 +30,35 @@ export default function HomeScreen() {
       .catch((err) => console.error("Error loading products:", err));
   }, []);
 
+  const getImagePath = (imagePath) => {
+    if (!imagePath) return "/placeholder.png";
+
+    if (imagePath.startsWith("/")) return imagePath;
+
+    if (imagePath.startsWith("./")) {
+      return imagePath.replace("./", "/");
+    }
+    return `/${imagePath}`;
+  };
+
+  const handleAddToCart = (product) => {
+    if (!user) {
+      navigate("/signup");
+      return;
+    }
+
+    dispatch(
+      addItem({
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        image: product.image,
+      })
+    );
+
+    showNotification(`${product.title} added to cart!`, "success");
+  };
+
   return (
     <div className="w-full bg-white">
       <div className="max-w-screen-xl mx-auto px-4 md:px-20 lg:px-20 py-8 space-y-16">
@@ -34,13 +66,13 @@ export default function HomeScreen() {
         <section className="w-full max-w-[1440px]">
           <div className="flex flex-col md:flex-row gap-9">
             {/* Left - Category List */}
-            <div className="bg-white border rounded-md w-full md:w-[33%] shadow-sm">
+            <div className="bg-white rounded-md w-full md:w-[33%] shadow-sm">
               <ul className=" text-sm font-medium text-gray-800">
                 <li className="py-3 px-4 hover:text-red-600 cursor-pointer">
-                  Woman’s Fashion <span className="float-right">&gt;</span>
+                  Woman's Fashion <span className="float-right">&gt;</span>
                 </li>
                 <li className="py-3 px-4 hover:text-red-600 cursor-pointer">
-                  Men’s Fashion <span className="float-right">&gt;</span>
+                  Men's Fashion <span className="float-right">&gt;</span>
                 </li>
                 <li className="py-3 px-4 hover:text-red-600 cursor-pointer">
                   Electronics
@@ -55,7 +87,7 @@ export default function HomeScreen() {
                   Sports & Outdoor
                 </li>
                 <li className="py-3 px-4 hover:text-red-600 cursor-pointer">
-                  Baby’s & Toys
+                  Baby's & Toys
                 </li>
                 <li className="py-3 px-4 hover:text-red-600 cursor-pointer">
                   Groceries & Pets
@@ -99,78 +131,68 @@ export default function HomeScreen() {
           </div>
         </section>
 
-        {/* FLASH SALES SECTION */}
-        <section>
-          {/* Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start mb-8 ">
-            <div>
-              <div className="flex items-center space-x-2 shrink-0">
-                <span className="w-2 h-6 bg-red-600 rounded"></span>
-                <p className="text-red-600 font-semibold text-sm">Today's</p>
-              </div>
-              <h2 className="text-2xl md:text-2xl font-bold mt-1 text-gray-600">
+        {/* FLASH SALES */}
+        <section className="space-y-6">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-2 h-6 bg-red-600 rounded-sm"></span>
+            <p className="text-red-600 font-semibold text-sm">Today's</p>
+          </div>
+          <div className="flex justify-between items-center">
+            <div class="flex flex-col md:flex-row md:items-center md:gap-6">
+              <h2 class="text-black text-xl md:text-2xl font-semibold mb-2 md:mb-0">
                 Flash Sales
               </h2>
+
+              <div class="flex flex-row gap-3 justify-start">
+                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span class="text-gray-600 shrink-0">Days</span>
+                  <span class="text-black font-bold text-2xl shrink-0">
+                    03<span class="text-red-600">:</span>
+                  </span>
+                </div>
+
+                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span class="text-gray-600 shrink-0">Hours</span>
+                  <span class="text-black font-bold text-2xl shrink-0">
+                    23<span class="text-red-600 shrink-0">:</span>
+                  </span>
+                </div>
+                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span class="text-gray-600 shrink-0">Minutes</span>
+                  <span class="text-black font-bold text-2xl shrink-0">
+                    19<span class="text-red-600 shrink-0">:</span>
+                  </span>
+                </div>
+                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span class="text-gray-600 shrink-0">Seconds</span>
+                  <span class="text-black font-bold text-2xl shrink-0">56</span>
+                </div>
+              </div>
             </div>
 
-            <div className="flex gap-3 text-sm font-semibold mt-4 md:mt-0 shrink-0">
-              <div className="flex flex-col items-start space-x-1">
-                <span className="text-gray-600 shrink-0">Days</span>
-                <span className="text-black font-bold text-2xl shrink-0">
-                  03 <span className="text-red-600">:</span>
-                </span>
-              </div>
-              <div className="flex flex-col items-start space-x-1 shrink-0">
-                <span className="text-gray-600">Hours</span>
-                <span className="text-black font-bold text-2xl shrink-0">
-                  23 <span className="text-red-600">:</span>
-                </span>
-              </div>
-              <div className="flex flex-col items-start space-x-1 shrink-0">
-                <span className="text-gray-600">Minutes</span>
-                <span className="text-black font-bold text-2xl shrink-0">
-                  19 <span className="text-red-600">:</span>
-                </span>
-              </div>
-              <div className="flex flex-col items-start space-x-1 shrink-0">
-                <span className="text-gray-600">Seconds</span>
-                <span className="text-black font-bold text-2xl shrink-0">
-                  56
-                </span>
-              </div>
+            <div className="flex items-center gap-2">
+              <button className="p-2 bg-gray-200 rounded-full text-black hover:bg-red-600 hover:text-white transition-colors duration-200">
+                <FaArrowLeft />
+              </button>
+              <button className="p-2 bg-gray-200 rounded-full text-black hover:bg-red-600 hover:text-white transition-colors duration-200">
+                <FaArrowRight />
+              </button>
             </div>
           </div>
-          {/* Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-7 text-black">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 text-black">
             {fetchedProducts.slice(0, 5).map((product) => (
-              <div
-                key={product.id}
-                className="bg-gray-50 rounded-lg p-3 shadow-sm relative group"
-              >
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  className="w-full h-36 object-contain mx-auto"
-                />
-                <p className="text-sm font-semibold mb-1">{product.title}</p>
-                {/* price, rating etc */}
-                <button
-                  onClick={() => {
-                    if (!user) return navigate("/signup");
-                    dispatch(
-                      addItem({
-                        id: product.id,
-                        title: product.title,
-                        price: product.price,
-                        image: product.image,
-                      })
-                    );
-                  }}
-                  className="w-full bg-red-600 text-white py-2 rounded-xl text-sm mt-2 hidden group-hover:block"
-                >
-                  Add to Cart
-                </button>
-              </div>
+              <HomeProductCard key={product.id} product={product}>
+                <p className="text-lg font-semibold">${product.price}</p>
+                {product.oldPrice && (
+                  <p className="text-sm text-gray-500 line-through">
+                    ${product.oldPrice}
+                  </p>
+                )}
+                <p className="text-yellow-500">{product.rating}</p>
+                <p className="text-gray-600 text-sm">
+                  {product.reviews} reviews
+                </p>
+              </HomeProductCard>
             ))}
           </div>
 
@@ -182,21 +204,24 @@ export default function HomeScreen() {
           </div>
         </section>
 
-        {/* BROWSE BY CATEGORY SECTION */}
-        <section className="space-y-6">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-6 bg-red-600 rounded-sm"></span>
-            <p className="text-red-600 font-semibold text-sm">Categories</p>
-          </div>
-          <div className="flex justify-between items-center">
-            <h2 className="text-black text-xl md:text-2xl font-semibold shrink-0">
-              Browse By Category
-            </h2>
-            <div className="flex items-center gap-1 shrink-0 ml-2">
-              <button className=" bg-gray-200 rounded-full text-black hover:bg-red-600 hover:text-white transition-colors duration-200">
+        {/* CATEGORIES */}
+        <section>
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <div className="flex items-center space-x-2">
+                <span className="w-2 h-6 bg-red-600 rounded"></span>
+                <p className="text-red-600 font-semibold text-sm">Categories</p>
+              </div>
+              <h2 className="text-2xl md:text-2xl font-bold mt-1 text-gray-600">
+                Browse By Category
+              </h2>
+            </div>
+
+            <div className="flex justify-center mt-10 gap-3">
+              <button className="bg-red-600 hover:text-black text-white px-6 py-2 text-sm font-medium">
                 <FaArrowLeft />
               </button>
-              <button className="bg-gray-200 rounded-full text-black hover:bg-red-600 hover:text-white transition-colors duration-200 shrink-0 mr-1">
+              <button className="bg-red-600 hover:text-black text-white px-6 py-2 text-sm font-medium">
                 <FaArrowRight />
               </button>
             </div>
@@ -260,36 +285,9 @@ export default function HomeScreen() {
           </div>
 
           {/* Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-7 text-black">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 text-black">
             {fetchedProducts.slice(4, 9).map((product) => (
-              <div
-                key={product.id}
-                className="bg-gray-50 rounded-lg p-3 shadow-sm relative group"
-              >
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  className="w-full h-36 object-contain mx-auto"
-                />
-                <p className="text-sm font-semibold mb-1">{product.title}</p>
-                {/* price, rating etc */}
-                <button
-                  onClick={() => {
-                    if (!user) return navigate("/signup");
-                    dispatch(
-                      addItem({
-                        id: product.id,
-                        title: product.title,
-                        price: product.price,
-                        image: product.image,
-                      })
-                    );
-                  }}
-                  className="w-full bg-red-600 text-white py-2 rounded-xl text-sm mt-2 hidden group-hover:block"
-                >
-                  Add to Cart
-                </button>
-              </div>
+              <HomeProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>
@@ -323,36 +321,9 @@ export default function HomeScreen() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-7 text-black">
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 text-black">
             {fetchedProducts.slice(8, 18).map((product) => (
-              <div
-                key={product.id}
-                className="bg-gray-50 rounded-lg p-3 shadow-sm relative group"
-              >
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  className="w-full h-36 object-contain mx-auto"
-                />
-                <p className="text-sm font-semibold mb-1">{product.title}</p>
-                {/* price, rating etc */}
-                <button
-                  onClick={() => {
-                    if (!user) return navigate("/signup");
-                    dispatch(
-                      addItem({
-                        id: product.id,
-                        title: product.title,
-                        price: product.price,
-                        image: product.image,
-                      })
-                    );
-                  }}
-                  className="w-full bg-red-600 text-white py-2 rounded-xl text-sm mt-2 hidden group-hover:block"
-                >
-                  Add to Cart
-                </button>
-              </div>
+              <HomeProductCard key={product.id} product={product} />
             ))}
           </div>
 
@@ -401,6 +372,7 @@ export default function HomeScreen() {
             </p>
           </div>
 
+          {/* Feature Item */}
           <div className="flex flex-col items-center">
             <div className="bg-gray-200 rounded-full">
               <img
@@ -413,6 +385,7 @@ export default function HomeScreen() {
             <p className="text-sm mt-1">Friendly 24/7 customer support</p>
           </div>
 
+          {/* Feature Item */}
           <div className="flex flex-col items-center">
             <div className="bg-gray-200 rounded-full">
               <img
@@ -425,28 +398,6 @@ export default function HomeScreen() {
             <p className="text-sm mt-1">We return money within 30 days</p>
           </div>
         </section>
-
-        {/* Scroll to Top Button */}
-        <a
-          href="#top"
-          className="fixed bottom-6 right-6 bg-gray-200 hover:bg-red-500 text-black p-3 rounded-full shadow-md transition"
-          aria-label="Scroll to top"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 15l7-7 7 7"
-            />
-          </svg>
-        </a>
       </div>
     </div>
   );

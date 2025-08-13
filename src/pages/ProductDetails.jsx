@@ -1,26 +1,42 @@
 import React from "react";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { addItem } from "../redux/cartSlice";
+import useAuth from "../hooks/useAuth";
+import { useNavigate } from "react-router-dom";
+import { useNotification } from "../context/NotificationContext";
 
 export default function ProductDetails() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
   const [allProducts, setAllProducts] = useState([]);
   const [qty, setQty] = useState(1);
+  const dispatch = useDispatch();
+  const user = useAuth();
+  const navigate = useNavigate();
+  const { showNotification } = useNotification();
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch("/products.json");
+        const response = await fetch("/data/products.json");
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
-        const productsArray = await response.json();
+        const data = await response.json();
+        
+        // Handle the nested structure - products are in data.products
+        const productsArray = data.products || data;
+        setAllProducts(productsArray);
 
         console.log("URL id:", id, typeof id);
         console.log("All products:", productsArray);
 
-        const foundProduct = productsArray.find((p) => p.id === parseInt(id));
+        // Try to find product by string or number ID
+        const foundProduct = productsArray.find((p) => 
+          p.id === parseInt(id) || p.id === id
+        );
         console.log("Found product:", foundProduct);
 
         setProduct(foundProduct);
@@ -31,6 +47,37 @@ export default function ProductDetails() {
 
     fetchProducts();
   }, [id]);
+
+  const handleAddToCart = () => {
+    if (!user) {
+      navigate("/signup");
+      return;
+    }
+    
+    dispatch(
+      addItem({
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        image: product.image,
+        qty: qty,
+      })
+    );
+    
+    showNotification(`${product.title} added to cart!`, "success");
+  };
+
+  // Helper function to fix image paths
+  const getImagePath = (imagePath) => {
+    if (!imagePath) return "/placeholder.png";
+    // If it's already an absolute path, return as is
+    if (imagePath.startsWith("/")) return imagePath;
+    // If it's a relative path, make it absolute
+    if (imagePath.startsWith("./")) {
+      return imagePath.replace("./", "/");
+    }
+    return `/${imagePath}`;
+  };
 
   if (!product) {
     return <div className="p-10 text-center">Loading product...Hang on🙏🥹</div>;
@@ -45,7 +92,7 @@ export default function ProductDetails() {
         {/* Image */}
         <div className="bg-gray-100 rounded-lg p-4 flex items-center justify-center">
           <img
-            src={product.image}
+            src={getImagePath(product.image)}
             alt={product.title}
             className="max-h-[400px] object-contain"
           />
@@ -54,32 +101,43 @@ export default function ProductDetails() {
         {/* Details */}
         <div>
           <h1 className="text-3xl font-bold mb-3">{product.title}</h1>
-          <p className="text-2xl font-semibold text-green-600">
-            ${product.price}
-          </p>
-          <p className="text-yellow-500 mt-2">
+          <div className="flex items-center gap-2 mb-3">
+            <p className="text-2xl font-semibold text-green-600">
+              ${product.price}
+            </p>
+            {product.oldPrice && (
+              <p className="text-lg text-gray-400 line-through">${product.oldPrice}</p>
+            )}
+          </div>
+          <p className="text-yellow-500 mt-2 mb-4">
             ⭐ {product.rating} ({product.reviews} reviews)
           </p>
 
           {/* Quantity Selector */}
-          <div className="flex items-center mt-4">
-            <button
-              className="px-3 py-1 border rounded-l"
-              onClick={() => setQty((prev) => (prev > 1 ? prev - 1 : 1))}
-            >
-              -
-            </button>
-            <span className="px-4 py-1 border-t border-b">{qty}</span>
-            <button
-              className="px-3 py-1 border rounded-r"
-              onClick={() => setQty((prev) => prev + 1)}
-            >
-              +
-            </button>
+          <div className="flex items-center gap-4 mb-6">
+            <span className="text-sm font-medium">Quantity:</span>
+            <div className="flex items-center border rounded">
+              <button
+                className="px-3 py-1 border-r hover:bg-gray-100"
+                onClick={() => setQty((prev) => (prev > 1 ? prev - 1 : 1))}
+              >
+                -
+              </button>
+              <span className="px-4 py-1">{qty}</span>
+              <button
+                className="px-3 py-1 border-l hover:bg-gray-100"
+                onClick={() => setQty((prev) => prev + 1)}
+              >
+                +
+              </button>
+            </div>
           </div>
 
           {/* Add to Cart */}
-          <button className="mt-5 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+          <button 
+            onClick={handleAddToCart}
+            className="w-full md:w-auto px-8 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+          >
             Add to Cart
           </button>
         </div>
@@ -96,11 +154,11 @@ export default function ProductDetails() {
               className="border rounded-lg p-4 hover:shadow-lg transition"
             >
               <img
-                src={item.image}
+                src={getImagePath(item.image)}
                 alt={item.title}
                 className="h-40 w-full object-contain mb-2"
               />
-              <p className="font-medium">{item.title}</p>
+              <p className="font-medium line-clamp-2">{item.title}</p>
               <p className="text-green-600 font-semibold">${item.price}</p>
             </Link>
           ))}

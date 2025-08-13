@@ -43,6 +43,18 @@ export default function Cart() {
     navigate(`/product/${id}`);
   };
 
+  // Helper function to fix image paths
+  const getImagePath = (imagePath) => {
+    if (!imagePath) return "/placeholder.png";
+    // If it's already an absolute path, return as is
+    if (imagePath.startsWith("/")) return imagePath;
+    // If it's a relative path, make it absolute
+    if (imagePath.startsWith("./")) {
+      return imagePath.replace("./", "/");
+    }
+    return `/${imagePath}`;
+  };
+
   return (
     <main className="min-h-screen bg-white">
       <div className="max-w-screen-xl mx-auto px-4 md:px-20 lg:px-20 py-8 space-y-16">
@@ -55,8 +67,8 @@ export default function Cart() {
           / <span className="text-black font-medium">Cart</span>
         </div>
         <div className="bg-white rounded shadow-sm">
-          {/* Header */}
-          <div className="grid grid-cols-12 gap-4 items-center px-8 py-6 border-b border-gray-100 text-sm font-medium text-gray-600">
+          {/* Header - Hidden on mobile */}
+          <div className="hidden md:grid md:grid-cols-12 gap-4 items-center px-8 py-6 border-b border-gray-100 text-sm font-medium text-gray-600">
             <div className="col-span-6">Product</div>
             <div className="col-span-2 text-center">Price</div>
             <div className="col-span-2 text-center">Quantity</div>
@@ -64,7 +76,7 @@ export default function Cart() {
           </div>
 
           {/* Items */}
-          <div className="space-y-6 px-8 py-8 text-black">
+          <div className="space-y-4 md:space-y-6 px-4 md:px-8 py-8 text-black">
             {items.length === 0 && (
               <div className="py-12 text-center text-gray-500 text-black">
                 Your cart is empty.
@@ -74,81 +86,147 @@ export default function Cart() {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="grid grid-cols-12 gap-4 items-center bg-white border border-gray-100 rounded p-6"
+                className="bg-white border border-gray-100 rounded p-4 md:p-6"
               >
-                <div className="col-span-6 flex items-center gap-4">
-                  <div className="relative">
-                    <Link to={`/product/${item.id}`}>
-                      <img
-                        src={item.image || "/images/placeholder.png"}
-                        alt={item.title}
-                        className="w-20 h-20 object-cover rounded cursor-pointer"
-                        // onClick={() => navigate(`/product/${item.id}`)}
+                {/* Mobile Layout */}
+                <div className="md:hidden space-y-4">
+                  {/* Product Info */}
+                  <div className="flex items-start gap-4">
+                    <div className="relative flex-shrink-0">
+                      <Link to={`/product/${item.id}`}>
+                        <img
+                          src={
+                            getImagePath(item.image) ||
+                            "/images/placeholder.png"
+                          }
+                          alt={item.title}
+                          className="w-16 h-16 md:w-20 md:h-20 object-cover rounded cursor-pointer"
+                        />
+                      </Link>
+                      <button
+                        onClick={() => handleRemove(item.id)}
+                        title="Remove"
+                        className="absolute -top-2 -left-2 bg-red-600 text-white w-5 h-5 md:w-6 md:h-6 rounded-full text-xs flex items-center justify-center"
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium line-clamp-2">
+                        {item.title}
+                      </div>
+                      <div className="text-sm text-gray-600 mt-1">
+                        ${item.price}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quantity and Subtotal */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-gray-600">Qty:</span>
+                      <div className="flex items-center border rounded-md px-2">
+                        <input
+                          type="number"
+                          min="1"
+                          value={item.qty}
+                          onChange={(e) =>
+                            handleQtyChange(item.id, e.target.value)
+                          }
+                          className="w-12 text-center outline-none py-1 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-medium">
+                        ${item.price * item.qty}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Desktop Layout */}
+                <div className="hidden md:grid md:grid-cols-12 gap-4 items-center">
+                  <div className="col-span-6 flex items-center gap-4">
+                    <div className="relative">
+                      <Link to={`/product/${item.id}`}>
+                        <img
+                          src={
+                            getImagePath(item.image) ||
+                            "/images/placeholder.png"
+                          }
+                          alt={item.title}
+                          className="w-20 h-20 object-cover rounded cursor-pointer"
+                        />
+                      </Link>
+                      <button
+                        onClick={() => handleRemove(item.id)}
+                        title="Remove"
+                        className="absolute -top-2 -left-2 bg-red-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center"
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium">{item.title}</div>
+                    </div>
+                  </div>
+
+                  <div className="col-span-2 text-center text-sm">
+                    ${item.price}
+                  </div>
+
+                  <div className="col-span-2 flex items-center justify-center">
+                    <div className="flex items-center border rounded-md px-3">
+                      <input
+                        type="number"
+                        min="1"
+                        value={item.qty}
+                        onChange={(e) =>
+                          handleQtyChange(item.id, e.target.value)
+                        }
+                        className="w-16 text-center outline-none py-1"
                       />
-                    </Link>
-
-                    <button
-                      onClick={() => handleRemove(item.id)}
-                      title="Remove"
-                      className="absolute -top-2 -left-2 bg-red-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center"
-                    >
-                      ×
-                    </button>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-sm font-medium">{item.title}</div>
+
+                  <div className="col-span-2 text-right text-sm font-medium">
+                    ${item.price * item.qty}
                   </div>
-                </div>
-
-                <div className="col-span-2 text-center text-sm">
-                  ${item.price}
-                </div>
-
-                <div className="col-span-2 flex items-center justify-center">
-                  <div className="flex items-center border rounded-md px-3">
-                    <input
-                      type="number"
-                      min="1"
-                      value={item.qty}
-                      onChange={(e) => handleQtyChange(item.id, e.target.value)}
-                      className="w-16 text-center outline-none py-1"
-                    />
-                  </div>
-                </div>
-
-                <div className="col-span-2 text-right text-sm font-medium">
-                  ${item.price * item.qty}
                 </div>
               </div>
             ))}
           </div>
         </div>
         {/* Buttons */}
-        <div className="mt-3 flex flex-row justify-between items-start text-black">
-          <Link to="/" className="px-6 py-3 border rounded text-sm shrink-0">
+        <div className="mt-3 flex flex-col sm:flex-row justify-between items-start gap-4 text-black">
+          <Link
+            to="/"
+            className="px-6 py-3 border rounded text-sm shrink-0 w-full sm:w-auto text-center"
+          >
             Return To Shop
           </Link>
           <button
             onClick={handleUpdateCart}
-            className="px-6 py-3 border rounded text-sm shrink-0"
+            className="px-6 py-3 border rounded text-sm shrink-0 w-full sm:w-auto"
           >
             Update Cart
           </button>
         </div>
         {/* Coupon + Summary */}
         <div className="mt-8 flex flex-col lg:flex-row justify-between items-start gap-8">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full lg:w-auto">
             {/* 1. Coupon input field */}
             <input
               type="text"
               value={couponInput}
               onChange={(e) => setCouponInput(e.target.value)}
               placeholder="Coupon code"
-              className="border rounded w-64 px-4 py-2 text-sm text-black"
+              className="border rounded w-full sm:w-64 px-4 py-2 text-sm text-black"
             />
             <button
               onClick={handleApplyCoupon}
-              className="bg-red-500 text-white px-5 py-2 rounded text-sm"
+              className="bg-red-500 text-white px-5 py-2 rounded text-sm w-full sm:w-auto"
             >
               Apply Coupon
             </button>
