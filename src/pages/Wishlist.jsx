@@ -83,31 +83,12 @@ const WishlistPage = () => {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mb-8">
           {wishlistItems.map((item) => (
-            <div key={item.id} className="relative">
-              <ProductCard
-                product={item}
-                isWishlist
-                onAddToCart={() => {
-                  if (!user) navigate("/signup");
-                  else
-                    dispatch(
-                      addItem({
-                        id: item.id,
-                        title: item.title,
-                        price: item.price,
-                        image: item.image,
-                      })
-                    );
-                }}
-              />
-              <button
-                onClick={() => handleRemoveFromWishlist(item.id)}
-                className="absolute top-2 right-2 z-20 bg-red-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center hover:bg-red-700 transition-colors"
-                title="Remove from wishlist"
-              >
-                ×
-              </button>
-            </div>
+            <ProductCard
+              key={item.id}
+              product={item}
+              isWishlist={true}
+              onRemoveFromWishlist={handleRemoveFromWishlist}
+            />
           ))}
         </div>
       )}
