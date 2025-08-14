@@ -28,6 +28,23 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
 
+  // Handle click outside to close dropdown
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    if (dropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [dropdownOpen]);
+
   const handleLogout = async () => {
     await auth.signOut();
     dispatch(clearUser());
@@ -40,7 +57,7 @@ const Navbar = () => {
     }`;
 
   return (
-    <nav className="w-full bg-white shadow overflow-x-hidden">
+    <nav className="w-full bg-white shadow relative">
       <div className="max-w-screen-xl mx-auto px-4 md:px-20 lg:px-20">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -137,42 +154,46 @@ const Navbar = () => {
 
               {/* User Icon + Dropdown */}
               {user && (
-                <div className="relative z-50">
+                <div className="relative" ref={dropdownRef}>
                   <FaUserCircle
                     className="text-2xl text-gray-700 hover:text-red-500 cursor-pointer"
                     onClick={() => setDropdownOpen(!dropdownOpen)}
                   />
                   {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 bg-white/90 backdrop-blur-md shadow-lg rounded w-48 text-black">
+                    <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 shadow-xl rounded-lg w-48 text-black z-[9999]">
                       <NavLink
                         to="/account"
-                        className="flex items-center px-1 py-2 hover:bg-gray-100 text-black"
+                        className="flex items-center px-4 py-3 hover:bg-gray-50 text-black border-b border-gray-100"
+                        onClick={() => setDropdownOpen(false)}
                       >
-                        <FaUserCircle className="mr-2" /> Manage My Account
+                        <FaUserCircle className="mr-3" /> Manage My Account
                       </NavLink>
                       <NavLink
                         to="/orders"
-                        className="flex items-center px-4 py-2 hover:bg-gray-100 text-black"
+                        className="flex items-center px-4 py-3 hover:bg-gray-50 text-black border-b border-gray-100"
+                        onClick={() => setDropdownOpen(false)}
                       >
-                        <FaClipboardList className="mr-2" /> My Orders
+                        <FaClipboardList className="mr-3" /> My Orders
                       </NavLink>
                       <NavLink
                         to="/cancellations"
-                        className="flex items-center px-4 py-2 hover:bg-gray-100 text-black"
+                        className="flex items-center px-4 py-3 hover:bg-gray-50 text-black border-b border-gray-100"
+                        onClick={() => setDropdownOpen(false)}
                       >
-                        <FaTimesCircle className="mr-2" /> My Cancellations
+                        <FaTimesCircle className="mr-3" /> My Cancellations
                       </NavLink>
                       <NavLink
                         to="/reviews"
-                        className="flex items-center px-4 py-2 hover:bg-gray-100 text-black"
+                        className="flex items-center px-4 py-3 hover:bg-gray-50 text-black border-b border-gray-100"
+                        onClick={() => setDropdownOpen(false)}
                       >
-                        <FaStar className="mr-2" /> My Reviews
+                        <FaStar className="mr-3" /> My Reviews
                       </NavLink>
                       <button
                         onClick={handleLogout}
-                        className="flex items-center w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100"
+                        className="flex items-center w-full text-left px-4 py-3 text-red-600 hover:bg-gray-50 rounded-b-lg"
                       >
-                        <FaSignOutAlt className="mr-2" /> Logout
+                        <FaSignOutAlt className="mr-3" /> Logout
                       </button>
                     </div>
                   )}

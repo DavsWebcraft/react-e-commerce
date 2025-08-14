@@ -1,13 +1,13 @@
 // src/components/ProductCard.jsx
 import React from "react";
-import { FaCartShopping, FaTrash, FaHeart } from "react-icons/fa6";
+import { FaCartShopping, FaHeart } from "react-icons/fa6";
 import { BsStarFill } from "react-icons/bs";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem as addItemAction } from "../redux/cartSlice";
 import { addToWishlist, removeFromWishlist } from "../redux/wishlistSlice";
 import { useNotification } from "../context/NotificationContext";
 
-const ProductCard = ({ product, isWishlist, isRecommended }) => {
+const ProductCard = ({ product, isWishlist, isRecommended, onRemoveFromWishlist }) => {
   const dispatch = useDispatch();
   const { showNotification } = useNotification();
   const wishlistItems = useSelector((state) => state.wishlist.items);
@@ -50,6 +50,16 @@ const ProductCard = ({ product, isWishlist, isRecommended }) => {
     }
   };
 
+  const handleRemoveFromWishlist = (e) => {
+    e.stopPropagation();
+    if (onRemoveFromWishlist) {
+      onRemoveFromWishlist(product.id);
+    } else {
+      dispatch(removeFromWishlist(product.id));
+      showNotification(`${product.title} removed from wishlist!`, "success");
+    }
+  };
+
   const getImagePath = (imagePath) => {
     if (!imagePath) return "/placeholder.png";
 
@@ -74,7 +84,18 @@ const ProductCard = ({ product, isWishlist, isRecommended }) => {
         </span>
       )}
 
-      {/* Wishlist Heart Icon */}
+      {/* Delete button for wishlist items - top left */}
+      {isWishlist && (
+        <button
+          onClick={handleRemoveFromWishlist}
+          className="absolute top-2 left-2 z-20 bg-red-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center hover:bg-red-700 transition-colors font-bold"
+          title="Remove from wishlist"
+        >
+          ×
+        </button>
+      )}
+
+      {/* Wishlist Heart Icon - top right */}
       <button
         onClick={handleWishlistToggle}
         className={`absolute top-2 right-2 z-10 p-1 rounded-full transition-colors ${
@@ -85,11 +106,6 @@ const ProductCard = ({ product, isWishlist, isRecommended }) => {
       >
         <FaHeart className={`text-sm ${isInWishlist ? "fill-current" : ""}`} />
       </button>
-
-      {/* Remove from wishlist icon (only shown on wishlist page) */}
-      {isWishlist && (
-        <FaTrash className="absolute top-2 left-2 text-gray-600 text-sm cursor-pointer z-10" />
-      )}
 
       <img
         src={getImagePath(product.image)}

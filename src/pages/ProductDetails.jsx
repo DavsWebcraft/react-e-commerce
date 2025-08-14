@@ -25,8 +25,7 @@ export default function ProductDetails() {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
         const data = await response.json();
-        
-        // Handle the nested structure - products are in data.products
+
         const productsArray = data.products || data;
         setAllProducts(productsArray);
 
@@ -34,9 +33,18 @@ export default function ProductDetails() {
         console.log("All products:", productsArray);
 
         // Try to find product by string or number ID
-        const foundProduct = productsArray.find((p) => 
-          p.id === parseInt(id) || p.id === id
-        );
+        const foundProduct = productsArray.find((p) => {
+          // Handle both numeric and string IDs
+          const productId = p.id;
+          const urlId = id;
+
+          if (urlId.startsWith("r")) {
+            const numericPart = parseInt(urlId.substring(1));
+            return productId === numericPart;
+          }
+
+          return productId === parseInt(urlId) || productId === urlId;
+        });
         console.log("Found product:", foundProduct);
 
         setProduct(foundProduct);
@@ -53,7 +61,7 @@ export default function ProductDetails() {
       navigate("/signup");
       return;
     }
-    
+
     dispatch(
       addItem({
         id: product.id,
@@ -63,16 +71,16 @@ export default function ProductDetails() {
         qty: qty,
       })
     );
-    
+
     showNotification(`${product.title} added to cart!`, "success");
   };
 
   // Helper function to fix image paths
   const getImagePath = (imagePath) => {
     if (!imagePath) return "/placeholder.png";
-    // If it's already an absolute path, return as is
+
     if (imagePath.startsWith("/")) return imagePath;
-    // If it's a relative path, make it absolute
+
     if (imagePath.startsWith("./")) {
       return imagePath.replace("./", "/");
     }
@@ -106,26 +114,53 @@ export default function ProductDetails() {
               ${product.price}
             </p>
             {product.oldPrice && (
-              <p className="text-lg text-gray-400 line-through">${product.oldPrice}</p>
+              <p className="text-lg text-gray-400 line-through">
+                ${product.oldPrice}
+              </p>
             )}
           </div>
           <p className="text-yellow-500 mt-2 mb-4">
-            ⭐ {product.rating} ({product.reviews} reviews)
+            ⭐⭐⭐⭐ {product.rating} ({product.reviews} reviews)
           </p>
+
+          {/* Color Selector */}
+          <div className="mb-6">
+            <span className="block text-sm font-medium mb-2">Colours:</span>
+            <div className="flex gap-3">
+              <button className="w-6 h-6 rounded-full border-2 border-gray-300 bg-red-500 focus:border-black"></button>
+              <button className="w-6 h-6 rounded-full border-2 border-gray-300 bg-black focus:border-black"></button>
+              {/* Add more colors dynamically if needed */}
+            </div>
+          </div>
+
+          {/* Size Selector */}
+          <div className="mb-6">
+            <span className="block text-sm font-medium mb-2">Size:</span>
+            <div className="flex  gap-2">
+              {["XS", "S", "M", "L", "XL"].map((size) => (
+                <button
+                  key={size}
+                  className="px-2 py-1 border rounded hover:bg-red-500 focus:border-black"
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {/* Quantity Selector */}
           <div className="flex items-center gap-4 mb-6">
             <span className="text-sm font-medium">Quantity:</span>
             <div className="flex items-center border rounded">
               <button
-                className="px-3 py-1 border-r hover:bg-gray-100"
+                className="px-3 py-1 border-r hover:bg-red-500"
                 onClick={() => setQty((prev) => (prev > 1 ? prev - 1 : 1))}
               >
                 -
               </button>
               <span className="px-4 py-1">{qty}</span>
               <button
-                className="px-3 py-1 border-l hover:bg-gray-100"
+                className="px-3 py-1 bg-red-500 border-l hover:bg-red-100"
                 onClick={() => setQty((prev) => prev + 1)}
               >
                 +
@@ -134,9 +169,9 @@ export default function ProductDetails() {
           </div>
 
           {/* Add to Cart */}
-          <button 
+          <button
             onClick={handleAddToCart}
-            className="w-full md:w-auto px-8 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium"
+            className="bg-red-600 hover:text-black rounded  text-white px-6 py-2 text-sm font-medium"
           >
             Add to Cart
           </button>
@@ -145,7 +180,13 @@ export default function ProductDetails() {
 
       {/* Related Products */}
       <div className="mt-14">
-        <h2 className="text-2xl font-semibold mb-5">Related Products</h2>
+        <div className="flex items-center py-1 space-x-2">
+          <span className="w-2 h-6 bg-red-600 rounded"></span>
+          <h2 className="text-red-600 font-semibold text-sm">
+            Related Products
+          </h2>
+        </div>
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {relatedProducts.slice(0, 4).map((item) => (
             <Link

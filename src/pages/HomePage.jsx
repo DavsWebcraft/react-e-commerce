@@ -138,34 +138,36 @@ export default function HomeScreen() {
             <p className="text-red-600 font-semibold text-sm">Today's</p>
           </div>
           <div className="flex justify-between items-center">
-            <div class="flex flex-col md:flex-row md:items-center md:gap-6">
-              <h2 class="text-black text-xl md:text-2xl font-semibold mb-2 md:mb-0">
+            <div className="flex flex-col md:flex-row md:items-center md:gap-6">
+              <h2 className="text-black text-xl md:text-2xl font-semibold mb-2 md:mb-0">
                 Flash Sales
               </h2>
 
-              <div class="flex flex-row gap-3 justify-start">
-                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
-                  <span class="text-gray-600 shrink-0">Days</span>
-                  <span class="text-black font-bold text-2xl shrink-0">
-                    03<span class="text-red-600">:</span>
+              <div className="flex flex-row gap-3 justify-start">
+                <div className="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span className="text-gray-600 shrink-0">Days</span>
+                  <span className="text-black font-bold text-2xl shrink-0">
+                    03<span className="text-red-600">:</span>
                   </span>
                 </div>
 
-                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
-                  <span class="text-gray-600 shrink-0">Hours</span>
-                  <span class="text-black font-bold text-2xl shrink-0">
-                    23<span class="text-red-600 shrink-0">:</span>
+                <div className="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span className="text-gray-600 shrink-0">Hours</span>
+                  <span className="text-black font-bold text-2xl shrink-0">
+                    23<span className="text-red-600 shrink-0">:</span>
                   </span>
                 </div>
-                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
-                  <span class="text-gray-600 shrink-0">Minutes</span>
-                  <span class="text-black font-bold text-2xl shrink-0">
-                    19<span class="text-red-600 shrink-0">:</span>
+                <div className="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span className="text-gray-600 shrink-0">Minutes</span>
+                  <span className="text-black font-bold text-2xl shrink-0">
+                    19<span className="text-red-600 shrink-0">:</span>
                   </span>
                 </div>
-                <div class="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
-                  <span class="text-gray-600 shrink-0">Seconds</span>
-                  <span class="text-black font-bold text-2xl shrink-0">56</span>
+                <div className="flex flex-col items-start space-y-1 md:space-y-1 shrink-0">
+                  <span className="text-gray-600 shrink-0">Seconds</span>
+                  <span className="text-black font-bold text-2xl shrink-0">
+                    56
+                  </span>
                 </div>
               </div>
             </div>
@@ -179,7 +181,7 @@ export default function HomeScreen() {
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 text-black">
+          <div className="grid grid-cols-2 sm:grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 text-black">
             {fetchedProducts.slice(0, 5).map((product) => (
               <HomeProductCard key={product.id} product={product}>
                 <p className="text-lg font-semibold">${product.price}</p>
@@ -188,6 +190,7 @@ export default function HomeScreen() {
                     ${product.oldPrice}
                   </p>
                 )}
+
                 <p className="text-yellow-500">{product.rating}</p>
                 <p className="text-gray-600 text-sm">
                   {product.reviews} reviews
